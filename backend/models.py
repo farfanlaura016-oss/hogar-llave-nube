@@ -10,3 +10,5 @@ class Inmueble(BaseModel):
 
 class InmuebleResponse(Inmueble):
     id: str
+
+    
