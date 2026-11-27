@@ -1,5 +1,5 @@
 // CAMBIA ESTA URL POR LA DE TU BACKEND EN RENDER CUANDO LO DESPLIEGUES
-const API_URL = "https://TU-SERVICIO-EN-RENDER.onrender.com/api/propiedades";
+const API_URL = "https://api-hogar-llave-grupo-7.onrender.com/api/propiedades";
 
 let todosLosRegistros = [];
 let filtroActual = "todos";
