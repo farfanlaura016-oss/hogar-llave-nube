@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hogar & Llave | Inmobiliaria</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- NAVBAR CORPORATIVO -->
+  <header class="navbar">
+    <div class="brand">
+      <!-- Logo SVG Corporativo Rojo & Rosado -->
+      <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" rx="16" fill="#FFF0F5"/>
+        <path d="M32 12L12 28H18V50H28V38H36V50H46V28H52L32 12Z" fill="#E11D48"/>
+        <circle cx="44" cy="44" r="9" fill="#FF6B9E" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M44 40V48M41 45H46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Hogar <span>&</span> Llave</h1>
+        <small>Inmobiliaria Boutique</small>
+      </div>
+    </div>
+
+    <nav class="nav-links" id="nav-links">
+      <button class="nav-btn active" data-filtro="todos">Portafolio</button>
+      <button class="nav-btn" data-filtro="disponibles">Disponibles</button>
+      <button class="nav-btn" data-filtro="arrendados">Arrendados</button>
+      <button class="nav-btn btn-cta" id="btn-abrir-formulario">+ Publicar Inmueble</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- SECCIÓN FORMULARIO (Inicia oculta y con campos disabled por Requerimiento 3) -->
+    <section id="seccion-formulario" class="form-card oculto" aria-hidden="true">
+      <div class="form-header">
+        <h2>Publicar Nuevo Inmueble</h2>
+        <p>Registra una propiedad en el catálogo de Hogar & Llave</p>
+      </div>
+
+      <form id="form-inmueble">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="titulo_anuncio">Título del Anuncio *</label>
+            <input type="text" id="titulo_anuncio" placeholder="Ej: Apartamento Dúplex con Balcón" required disabled>
+          </div>
+
+          <div class="form-group">
+            <label for="zona_ciudad">Zona / Ciudad *</label>
+            <input type="text" id="zona_ciudad" placeholder="Ej: Mosquera - El Trébol" required disabled>
+          </div>
+
+          <div class="form-group">
+            <label for="canon_arriendo">Canon de Arriendo (COP) *</label>
+            <input type="number" id="canon_arriendo" min="1" step="any" placeholder="Ej: 1850000" required disabled>
+          </div>
+
+          <div class="form-group">
+            <label for="disponible">Estado del Inmueble *</label>
+            <select id="disponible" disabled>
+              <option value="true" selected>Disponible para Arriendo</option>
+              <option value="false">Arrendado</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="imagen-url">URL Pública de la Imagen *</label>
+            <input type="url" id="imagen-url" placeholder="https://images.unsplash.com/..." required disabled>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btn-cancelar" class="btn-secondary" disabled>Cancelar / Volver al Catálogo</button>
+          <button type="submit" id="btn-guardar" class="btn-primary" disabled>Guardar Propiedad</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SECCIÓN CATÁLOGO DE TARJETAS -->
+    <section id="seccion-catalogo">
+      <div class="catalog-header">
+        <h2 id="titulo-vista">Portafolio Completo</h2>
+        <span id="contador-registros" class="badge-count">0 propiedades</span>
+      </div>
+
+      <div id="loader" class="loader">Cargando propiedades...</div>
+      <div id="grid-propiedades" class="cards-grid"></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Inmobiliaria Hogar & Llave © 2026 | Proyecto Nube ADSO Ficha 3409609 — Laura Farfán & Adrián</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
