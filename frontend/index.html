@@ -34,11 +34,11 @@
 
   <main class="container">
 
-    <!-- SECCIÓN FORMULARIO (Inicia oculta y con campos disabled) -->
+    <!-- SECCIÓN FORMULARIO (Sirve para Crear y Editar Inmuebles propios) -->
     <section id="seccion-formulario" class="form-card oculto" aria-hidden="true">
       <div class="form-header">
-        <h2>Publicar Nuevo Inmueble</h2>
-        <p>Registra una propiedad en el catálogo de Hogar & Llave</p>
+        <h2 id="titulo-formulario">Publicar Nuevo Inmueble</h2>
+        <p id="subtitulo-formulario">Registra una propiedad en el catálogo de Hogar & Llave</p>
       </div>
 
       <form id="form-inmueble">
@@ -79,7 +79,7 @@
       </form>
     </section>
 
-    <!-- SECCIÓN CATÁLOGO DE TARJETAS PROPIAS -->
+    <!-- SECCIÓN CATÁLOGO DE TARJETAS PROPIAS (Con Editar, Cambiar Estado y Eliminar) -->
     <section id="seccion-catalogo">
       <div class="catalog-header">
         <h2 id="titulo-vista">Portafolio Completo</h2>
@@ -90,11 +90,11 @@
       <div id="grid-propiedades" class="cards-grid"></div>
     </section>
 
-    <!-- SECCIÓN DE INTEROPERABILIDAD: FERRETERÍA "EL CONSTRUCTOR" (G2) -->
+    <!-- SECCIÓN DE INTEROPERABILIDAD: FERRETERÍA "EL CONSTRUCTOR" (G2 - SOLO LECTURA) -->
     <section id="seccion-aliados" class="seccion-externa">
       <div class="encabezado-aliados">
         <div>
-          <span class="badge-externo">API Externa Conectada • Grupo 2</span>
+          <span class="badge-externo">API Externa Conectada • Solo Lectura</span>
           <h2>Servicios Recomendados (Ferretería "El Constructor")</h2>
           <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>
         </div>

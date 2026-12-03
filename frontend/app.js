@@ -1,10 +1,13 @@
-// CAMBIA ESTA URL POR LA DE TU BACKEND EN RENDER CUANDO LO DESPLIEGUES
-const API_URL = "https://api-hogar-llave-grupo-7.onrender.com/api/propiedades";
- //URL PUBLICA DEL SERVIDOR BACKEND DEL EQUIPO ALIADO
-const API_ALIADO_URL = "https://proyecto-nube-grupo-2.onrender.com/api/herramientas"; 
- 
+// 1. URL de tu propio servidor Backend en Render (Inmobiliaria "Hogar & Llave" - Grupo 7)
+const API_URL = "https://TU-SERVICIO-EN-RENDER.onrender.com/api/propiedades";
+
+// 2. URL pública del servidor Backend del Equipo Aliado (Grupo 2 - Ferretería "El Constructor" - SOLO LECTURA)
+const API_ALIADO_URL = "https://proyecto-nube-grupo-2.onrender.com/api/herramientas";
+const BASE_ALIADO_URL = "https://proyecto-nube-grupo-2.onrender.com";
+
 let todosLosRegistros = [];
 let filtroActual = "todos";
+let idInmuebleEditando = null;
 
 // Referencias del DOM
 const seccionFormulario = document.getElementById("seccion-formulario");
@@ -15,6 +18,9 @@ const loader = document.getElementById("loader");
 const tituloVista = document.getElementById("titulo-vista");
 const contadorRegistros = document.getElementById("contador-registros");
 
+const tituloFormulario = document.getElementById("titulo-formulario");
+const subtituloFormulario = document.getElementById("subtitulo-formulario");
+const btnGuardar = document.getElementById("btn-guardar");
 const btnAbrirFormulario = document.getElementById("btn-abrir-formulario");
 const btnCancelar = document.getElementById("btn-cancelar");
 const botonesFiltro = document.querySelectorAll(".nav-btn[data-filtro]");
@@ -31,8 +37,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Bloquear/ocultar formulario
+// Bloquear/ocultar formulario y resetear modo edición
 function ocultarYBloquearFormulario() {
+  idInmuebleEditando = null;
   seccionFormulario.classList.add("oculto");
   seccionFormulario.setAttribute("aria-hidden", "true");
   seccionCatalogo.classList.remove("oculto");
@@ -40,16 +47,41 @@ function ocultarYBloquearFormulario() {
   const campos = formInmueble.querySelectorAll("input, select, button");
   campos.forEach((campo) => (campo.disabled = true));
   formInmueble.reset();
+
+  tituloFormulario.textContent = "Publicar Nuevo Inmueble";
+  subtituloFormulario.textContent = "Registra una propiedad en el catálogo de Hogar & Llave";
+  btnGuardar.textContent = "Guardar Propiedad";
 }
 
-// Mostrar/habilitar formulario
-function mostrarYHabilitarFormulario() {
+// Mostrar/habilitar formulario (para crear o editar)
+function mostrarYHabilitarFormulario(inmueble = null) {
   seccionFormulario.classList.remove("oculto");
   seccionFormulario.setAttribute("aria-hidden", "false");
   seccionCatalogo.classList.add("oculto");
 
   const campos = formInmueble.querySelectorAll("input, select, button");
   campos.forEach((campo) => (campo.disabled = false));
+
+  if (inmueble) {
+    idInmuebleEditando = inmueble.id;
+    tituloFormulario.textContent = "Editar Inmueble";
+    subtituloFormulario.textContent = `Modificando: ${inmueble.titulo_anuncio}`;
+    btnGuardar.textContent = "Actualizar Propiedad";
+
+    document.getElementById("titulo_anuncio").value = inmueble.titulo_anuncio;
+    document.getElementById("zona_ciudad").value = inmueble.zona_ciudad;
+    document.getElementById("canon_arriendo").value = inmueble.canon_arriendo;
+    document.getElementById("disponible").value = String(inmueble.disponible);
+    document.getElementById("imagen-url").value = inmueble.imagen_url;
+  } else {
+    idInmuebleEditando = null;
+    tituloFormulario.textContent = "Publicar Nuevo Inmueble";
+    subtituloFormulario.textContent = "Registra una propiedad en el catálogo de Hogar & Llave";
+    btnGuardar.textContent = "Guardar Propiedad";
+    formInmueble.reset();
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 btnAbrirFormulario.addEventListener("click", () => {
@@ -106,7 +138,7 @@ function aplicarFiltro(filtro) {
   renderizarTarjetas(filtrados);
 }
 
-// Renderizado de tarjetas propias
+// Renderizado de tarjetas propias CON botones Editar, Cambiar Estado y Eliminar
 function renderizarTarjetas(lista) {
   contadorRegistros.textContent = `${lista.length} ${lista.length === 1 ? "propiedad" : "propiedades"}`;
   gridPropiedades.innerHTML = "";
@@ -125,6 +157,7 @@ function renderizarTarjetas(lista) {
 
     const estadoTexto = item.disponible ? "Disponible" : "Arrendado";
     const estadoClase = item.disponible ? "estado-disponible" : "estado-arrendado";
+    const textoBotonEstado = item.disponible ? "Marcar Arrendado" : "Marcar Disponible";
 
     const tarjeta = document.createElement("article");
     tarjeta.className = "card";
@@ -141,17 +174,35 @@ function renderizarTarjetas(lista) {
         <span class="card-zone">${item.zona_ciudad}</span>
         <h3 class="card-title">${item.titulo_anuncio}</h3>
         <div class="card-price">${precioFormateado} <span>/ mes</span></div>
+        <div class="card-actions">
+          <button type="button" class="btn-card btn-editar" data-id="${item.id}">Editar</button>
+          <button type="button" class="btn-card btn-estado" data-id="${item.id}" data-estado="${!item.disponible}">${textoBotonEstado}</button>
+          <button type="button" class="btn-card btn-eliminar" data-id="${item.id}">Eliminar</button>
+        </div>
       </div>
     `;
+
+    tarjeta.querySelector(".btn-editar").addEventListener("click", () => {
+      mostrarYHabilitarFormulario(item);
+    });
+
+    tarjeta.querySelector(".btn-estado").addEventListener("click", () => {
+      cambiarEstadoInmueble(item.id, !item.disponible);
+    });
+
+    tarjeta.querySelector(".btn-eliminar").addEventListener("click", () => {
+      eliminarInmueble(item.id, item.titulo_anuncio);
+    });
+
     gridPropiedades.appendChild(tarjeta);
   });
 }
 
-// Guardar nuevo inmueble (POST)
+// Guardar nuevo inmueble (POST) o actualizar existente (PUT)
 formInmueble.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const nuevoInmueble = {
+  const datosInmueble = {
     titulo_anuncio: document.getElementById("titulo_anuncio").value.trim(),
     zona_ciudad: document.getElementById("zona_ciudad").value.trim(),
     canon_arriendo: parseFloat(document.getElementById("canon_arriendo").value),
@@ -159,22 +210,59 @@ formInmueble.addEventListener("submit", async (e) => {
     imagen_url: document.getElementById("imagen-url").value.trim(),
   };
 
+  const esEdicion = Boolean(idInmuebleEditando);
+  const urlDestino = esEdicion ? `${API_URL}/${idInmuebleEditando}` : API_URL;
+  const metodoHttp = esEdicion ? "PUT" : "POST";
+
   try {
-    const respuesta = await fetch(API_URL, {
-      method: "POST",
+    const respuesta = await fetch(urlDestino, {
+      method: metodoHttp,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(nuevoInmueble),
+      body: JSON.stringify(datosInmueble),
     });
 
-    if (!respuesta.ok) throw new Error("Error al registrar el inmueble");
+    if (!respuesta.ok) {
+      throw new Error(esEdicion ? "Error al actualizar el inmueble" : "Error al registrar el inmueble");
+    }
 
     ocultarYBloquearFormulario();
     await cargarPropiedades();
   } catch (error) {
     console.error(error);
-    alert("Hubo un error al guardar el inmueble. Revisa los datos.");
+    alert("Hubo un error al guardar los cambios del inmueble. Revisa los datos.");
   }
 });
+
+// Cambiar estado rápido Disponible / Arrendado (PATCH)
+async function cambiarEstadoInmueble(id, nuevoEstado) {
+  try {
+    const respuesta = await fetch(`${API_URL}/${id}/estado?disponible=${nuevoEstado}`, {
+      method: "PATCH",
+    });
+    if (!respuesta.ok) throw new Error("Error al cambiar el estado");
+    await cargarPropiedades();
+  } catch (error) {
+    console.error(error);
+    alert("No se pudo actualizar el estado del inmueble.");
+  }
+}
+
+// Eliminar inmueble propio (DELETE)
+async function eliminarInmueble(id, titulo) {
+  const confirmado = confirm(`¿Seguro que deseas eliminar el inmueble "${titulo}"?`);
+  if (!confirmado) return;
+
+  try {
+    const respuesta = await fetch(`${API_URL}/${id}`, {
+      method: "DELETE",
+    });
+    if (!respuesta.ok) throw new Error("Error al eliminar el inmueble");
+    await cargarPropiedades();
+  } catch (error) {
+    console.error(error);
+    alert("No se pudo eliminar el inmueble.");
+  }
+}
 
 // Resolver URL de imagen del aliado (soporta URL completa o ruta relativa como /uploads/...)
 function resolverImagenAliado(url) {
@@ -184,7 +272,7 @@ function resolverImagenAliado(url) {
   return `${BASE_ALIADO_URL}${rutaLimpia}`;
 }
 
-// Consumo de API externa (Ferretería "El Constructor" - Grupo 2) con tolerancia a fallos
+// Consumo de API externa (Ferretería "El Constructor" - Grupo 2) — ESTRICTAMENTE SOLO LECTURA
 async function cargarServiciosAliados() {
   const contenedorAliados = document.getElementById("contenedor-aliados");
   const estadoAliados = document.getElementById("estado-aliados");
@@ -213,7 +301,7 @@ async function cargarServiciosAliados() {
     }
 
     estadoAliados.style.display = "none";
-    const muestraAliados = listaAliados.slice(0, 100);
+    const muestraAliados = listaAliados.slice(0, 4);
 
     muestraAliados.forEach((item) => {
       const titulo = item.producto || "Herramienta Aliada";

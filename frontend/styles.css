@@ -341,6 +341,57 @@ html, body {
   color: var(--texto-gris);
 }
 
+/* BOTONES DE ACCIÓN EXCLUSIVOS DE INMUEBLES PROPIOS */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rosado-suave);
+}
+
+.btn-card {
+  flex: 1;
+  min-width: 82px;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.btn-editar {
+  background-color: #FFF0F5;
+  color: var(--rojo-principal);
+  border-color: #FBCFE8;
+}
+
+.btn-editar:hover {
+  background-color: var(--rosado-suave);
+}
+
+.btn-estado {
+  background-color: #FFE4EC;
+  color: var(--rojo-oscuro);
+  border-color: #F9A8D4;
+}
+
+.btn-estado:hover {
+  background-color: #FBCFE8;
+}
+
+.btn-eliminar {
+  background-color: #9F1239;
+  color: var(--blanco);
+}
+
+.btn-eliminar:hover {
+  background-color: #881337;
+}
+
 .loader {
   text-align: center;
   padding: 2rem;
@@ -348,7 +399,7 @@ html, body {
   font-weight: 600;
 }
 
-/* SECCIÓN DE INTEROPERABILIDAD: API ALIADA */
+/* SECCIÓN DE INTEROPERABILIDAD: API ALIADA (SOLO LECTURA) */
 .seccion-externa {
   margin-top: 3rem;
   padding: 2rem;
