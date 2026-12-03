@@ -299,7 +299,7 @@ async function cargarServiciosAliados() {
     }
 
     estadoAliados.style.display = "none";
-    const muestraAliados = listaAliados.slice(0, 4);
+    const muestraAliados = listaAliados.slice(0, 100);
 
     muestraAliados.forEach((item) => {
       const titulo = item.producto || "Herramienta Aliada";
