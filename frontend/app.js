@@ -1,9 +1,7 @@
-// 1. URL de tu propio servidor Backend en Render (Inmobiliaria "Hogar & Llave" - Grupo 7)
-const API_URL = "https://TU-SERVICIO-EN-RENDER.onrender.com/api/propiedades";
-
-// 2. URL pública del servidor Backend del Equipo Aliado (Grupo 2 - Ferretería "El Constructor" - SOLO LECTURA)
+// CAMBIA ESTA URL POR LA DE TU BACKEND EN RENDER CUANDO LO DESPLIEGUES
+const API_URL = "https://api-hogar-llave-grupo-7.onrender.com/api/propiedades";
+ //URL PUBLICA DEL SERVIDOR BACKEND DEL EQUIPO ALIADO
 const API_ALIADO_URL = "https://proyecto-nube-grupo-2.onrender.com/api/herramientas";
-const BASE_ALIADO_URL = "https://proyecto-nube-grupo-2.onrender.com";
 
 let todosLosRegistros = [];
 let filtroActual = "todos";
