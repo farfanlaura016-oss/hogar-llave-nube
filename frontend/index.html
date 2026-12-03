@@ -11,7 +11,6 @@
   <!-- NAVBAR CORPORATIVO -->
   <header class="navbar">
     <div class="brand">
-      <!-- Logo SVG Corporativo Rojo & Rosado -->
       <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect width="64" height="64" rx="16" fill="#FFF0F5"/>
         <path d="M32 12L12 28H18V50H28V38H36V50H46V28H52L32 12Z" fill="#E11D48"/>
@@ -25,16 +24,17 @@
     </div>
 
     <nav class="nav-links" id="nav-links">
-      <button class="nav-btn active" data-filtro="todos">Portafolio</button>
-      <button class="nav-btn" data-filtro="disponibles">Disponibles</button>
-      <button class="nav-btn" data-filtro="arrendados">Arrendados</button>
-      <button class="nav-btn btn-cta" id="btn-abrir-formulario">+ Publicar Inmueble</button>
+      <button class="nav-btn active" data-filtro="todos" type="button">Portafolio</button>
+      <button class="nav-btn" data-filtro="disponibles" type="button">Disponibles</button>
+      <button class="nav-btn" data-filtro="arrendados" type="button">Arrendados</button>
+      <a href="#seccion-aliados" class="nav-btn">Servicios Aliados</a>
+      <button class="nav-btn btn-cta" id="btn-abrir-formulario" type="button">+ Publicar Inmueble</button>
     </nav>
   </header>
 
   <main class="container">
 
-    <!-- SECCIÓN FORMULARIO (Inicia oculta y con campos disabled por Requerimiento 3) -->
+    <!-- SECCIÓN FORMULARIO (Inicia oculta y con campos disabled) -->
     <section id="seccion-formulario" class="form-card oculto" aria-hidden="true">
       <div class="form-header">
         <h2>Publicar Nuevo Inmueble</h2>
@@ -79,7 +79,7 @@
       </form>
     </section>
 
-    <!-- SECCIÓN CATÁLOGO DE TARJETAS -->
+    <!-- SECCIÓN CATÁLOGO DE TARJETAS PROPIAS -->
     <section id="seccion-catalogo">
       <div class="catalog-header">
         <h2 id="titulo-vista">Portafolio Completo</h2>
@@ -88,6 +88,26 @@
 
       <div id="loader" class="loader">Cargando propiedades...</div>
       <div id="grid-propiedades" class="cards-grid"></div>
+    </section>
+
+    <!-- SECCIÓN DE INTEROPERABILIDAD: FERRETERÍA "EL CONSTRUCTOR" (G2) -->
+    <section id="seccion-aliados" class="seccion-externa">
+      <div class="encabezado-aliados">
+        <div>
+          <span class="badge-externo">API Externa Conectada • Grupo 2</span>
+          <h2>Servicios Recomendados (Ferretería "El Constructor")</h2>
+          <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>
+        </div>
+        <button id="btn-recargar-aliados" class="btn-secondary" type="button">
+          Actualizar Aliados
+        </button>
+      </div>
+
+      <div id="estado-aliados" class="mensaje-estado">
+        Conectando con el servidor externo del aliado...
+      </div>
+
+      <div id="contenedor-aliados" class="cards-grid"></div>
     </section>
 
   </main>

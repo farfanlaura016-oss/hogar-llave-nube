@@ -1,6 +1,8 @@
 // CAMBIA ESTA URL POR LA DE TU BACKEND EN RENDER CUANDO LO DESPLIEGUES
 const API_URL = "https://api-hogar-llave-grupo-7.onrender.com/api/propiedades";
-
+ //URL PUBLICA DEL SERVIDOR BACKEND DEL EQUIPO ALIADO
+const API_ALIADO_URL = "https://proyecto-nube-grupo-2.onrender.com/api/herramientas"; 
+ 
 let todosLosRegistros = [];
 let filtroActual = "todos";
 
@@ -17,13 +19,19 @@ const btnAbrirFormulario = document.getElementById("btn-abrir-formulario");
 const btnCancelar = document.getElementById("btn-cancelar");
 const botonesFiltro = document.querySelectorAll(".nav-btn[data-filtro]");
 
-// 1. INICIALIZACIÓN AL CARGAR LA PÁGINA (Formulario bloqueado y oculto)
+// Inicialización al cargar la página
 document.addEventListener("DOMContentLoaded", () => {
   ocultarYBloquearFormulario();
   cargarPropiedades();
+  cargarServiciosAliados();
+
+  const btnRecargarAliados = document.getElementById("btn-recargar-aliados");
+  if (btnRecargarAliados) {
+    btnRecargarAliados.addEventListener("click", cargarServiciosAliados);
+  }
 });
 
-// Función para bloquear/ocultar formulario (Requerimiento 3)
+// Bloquear/ocultar formulario
 function ocultarYBloquearFormulario() {
   seccionFormulario.classList.add("oculto");
   seccionFormulario.setAttribute("aria-hidden", "true");
@@ -34,7 +42,7 @@ function ocultarYBloquearFormulario() {
   formInmueble.reset();
 }
 
-// Función para mostrar/habilitar formulario (Requerimiento 3)
+// Mostrar/habilitar formulario
 function mostrarYHabilitarFormulario() {
   seccionFormulario.classList.remove("oculto");
   seccionFormulario.setAttribute("aria-hidden", "false");
@@ -44,7 +52,6 @@ function mostrarYHabilitarFormulario() {
   campos.forEach((campo) => (campo.disabled = false));
 }
 
-// Eventos de control de vista del formulario
 btnAbrirFormulario.addEventListener("click", () => {
   mostrarYHabilitarFormulario();
 });
@@ -53,7 +60,7 @@ btnCancelar.addEventListener("click", () => {
   ocultarYBloquearFormulario();
 });
 
-// 2. OBTENER PROPIEDADES DESDE FASTAPI (GET)
+// Obtener propiedades propias desde FastAPI (GET)
 async function cargarPropiedades() {
   loader.style.display = "block";
   try {
@@ -69,13 +76,11 @@ async function cargarPropiedades() {
   }
 }
 
-// 3. FILTROS DINÁMICOS EN EL NAVBAR (Requerimiento 2)
+// Filtros dinámicos en el Navbar
 botonesFiltro.forEach((boton) => {
   boton.addEventListener("click", () => {
-    // Si estaba abierto el formulario, volver al catálogo
     ocultarYBloquearFormulario();
 
-    // Actualizar clase .active
     botonesFiltro.forEach((b) => b.classList.remove("active"));
     boton.classList.add("active");
 
@@ -101,7 +106,7 @@ function aplicarFiltro(filtro) {
   renderizarTarjetas(filtrados);
 }
 
-// 4. RENDERIZADO DE TARJETAS CON FALLBACK DE IMAGEN (Requerimiento 1)
+// Renderizado de tarjetas propias
 function renderizarTarjetas(lista) {
   contadorRegistros.textContent = `${lista.length} ${lista.length === 1 ? "propiedad" : "propiedades"}`;
   gridPropiedades.innerHTML = "";
@@ -142,7 +147,7 @@ function renderizarTarjetas(lista) {
   });
 }
 
-// 5. GUARDAR NUEVO INMUEBLE (POST) Y VOLVER AL CATÁLOGO
+// Guardar nuevo inmueble (POST)
 formInmueble.addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -170,3 +175,84 @@ formInmueble.addEventListener("submit", async (e) => {
     alert("Hubo un error al guardar el inmueble. Revisa los datos.");
   }
 });
+
+// Resolver URL de imagen del aliado (soporta URL completa o ruta relativa como /uploads/...)
+function resolverImagenAliado(url) {
+  if (!url) return "https://via.placeholder.com/400x180/FFE4EC/E11D48?text=El+Constructor";
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  const rutaLimpia = url.startsWith("/") ? url : `/${url}`;
+  return `${BASE_ALIADO_URL}${rutaLimpia}`;
+}
+
+// Consumo de API externa (Ferretería "El Constructor" - Grupo 2) con tolerancia a fallos
+async function cargarServiciosAliados() {
+  const contenedorAliados = document.getElementById("contenedor-aliados");
+  const estadoAliados = document.getElementById("estado-aliados");
+  if (!contenedorAliados || !estadoAliados) return;
+
+  estadoAliados.style.display = "block";
+  estadoAliados.textContent = "Consultando catálogo en vivo de Ferretería El Constructor...";
+  contenedorAliados.innerHTML = "";
+
+  try {
+    const respuesta = await fetch(API_ALIADO_URL);
+    if (!respuesta.ok) {
+      throw new Error(`El servidor aliado respondió con estado HTTP ${respuesta.status}`);
+    }
+
+    const datosExternos = await respuesta.json();
+    const listaAliados = Array.isArray(datosExternos)
+      ? datosExternos
+      : Array.isArray(datosExternos.data)
+      ? datosExternos.data
+      : [];
+
+    if (listaAliados.length === 0) {
+      estadoAliados.textContent = "El servicio aliado está en línea, pero aún no tiene herramientas publicadas.";
+      return;
+    }
+
+    estadoAliados.style.display = "none";
+    const muestraAliados = listaAliados.slice(0, 4);
+
+    muestraAliados.forEach((item) => {
+      const titulo = item.producto || "Herramienta Aliada";
+      const detalle = item.marca || "Disponible en alianza";
+      const valorNum = Number(item.precio_unitario);
+      const valorTexto = !Number.isNaN(valorNum) && item.precio_unitario !== undefined
+        ? new Intl.NumberFormat("es-CO", {
+            style: "currency",
+            currency: "COP",
+            maximumFractionDigits: 0,
+          }).format(valorNum)
+        : "";
+      const imagen = resolverImagenAliado(item.imagen_url);
+
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "card tarjeta-aliada";
+      tarjeta.innerHTML = `
+        <div class="card-img-wrapper">
+          <span class="etiqueta-origen">Aliado Externo</span>
+          <img
+            src="${imagen}"
+            alt="${titulo}"
+            onerror="this.src='https://via.placeholder.com/400x180/FFE4EC/E11D48?text=Sin+Imagen'"
+          >
+        </div>
+        <div class="card-body">
+          <span class="card-zone">${detalle}</span>
+          <h3 class="card-title">${titulo}</h3>
+          ${valorTexto ? `<div class="card-price">${valorTexto}</div>` : ""}
+        </div>
+      `;
+      contenedorAliados.appendChild(tarjeta);
+    });
+  } catch (error) {
+    console.error("Error de interoperabilidad con API aliada:", error);
+    estadoAliados.style.display = "block";
+    estadoAliados.innerHTML = `
+      No fue posible cargar los servicios aliados en este momento (el servidor externo puede estar iniciando o fuera de línea).
+      <br><small>Detalle técnico: ${error.message}</small>
+    `;
+  }
+}
