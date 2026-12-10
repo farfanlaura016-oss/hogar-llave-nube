@@ -116,7 +116,6 @@ async def crear_visita(visita: VisitaAgendada):
     creado = await visitas_collection.find_one({"_id": res.inserted_id})
     return serializar_visita(creado, inmueble_existente.get("titulo_anuncio"))
 
-
 @app.delete("/visitas_agendadas/{id}")
 async def eliminar_visita(id: str):
     if not ObjectId.is_valid(id):
