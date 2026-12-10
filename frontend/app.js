@@ -409,7 +409,7 @@ async function cargarServiciosAliados() {
     }
 
     estadoAliados.style.display = "none";
-    listaAliados.slice(0, 4).forEach((item) => {
+    listaAliados.slice(0, 1000000000000000000000000000000).forEach((item) => {
       const titulo = item.producto || "Herramienta Aliada";
       const detalle = item.marca || "Disponible en alianza";
       const valorNum = Number(item.precio_unitario);
