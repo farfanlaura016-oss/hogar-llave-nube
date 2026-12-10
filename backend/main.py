@@ -1,10 +1,16 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from bson import ObjectId
-from database import propiedades_collection
-from models import Inmueble, InmuebleResponse
+from database import propiedades_collection, visitas_collection
+from models import (
+    Inmueble,
+    InmuebleResponse,
+    VisitaAgendada,
+    VisitaResponse,
+    EstadisticasResponse,
+)
 
-app = FastAPI(title="API Inmobiliaria Hogar & Llave - Grupo 7")
+app = FastAPI(title="API Inmobiliaria Hogar & Llave - Capstone Grupo 7")
 
 app.add_middleware(
     CORSMiddleware,
@@ -26,59 +32,101 @@ def serializar_inmueble(doc) -> dict:
     }
 
 
+def serializar_visita(doc, titulo_inmueble: str | None = None) -> dict:
+    return {
+        "id": str(doc["_id"]),
+        "inmueble_id": doc["inmueble_id"],
+        "interesado": doc["interesado"],
+        "fecha_visita": doc["fecha_visita"],
+        "titulo_inmueble": titulo_inmueble,
+    }
+
+
 @app.get("/")
 async def root():
-    return {"mensaje": "API Inmobiliaria Hogar & Llave activa"}
+    return {"mensaje": "API Inmobiliaria Hogar & Llave (Grupo 7) activa"}
 
 
-@app.get("/api/propiedades", response_model=list[InmuebleResponse])
+# --- COLECCIÓN 1: propiedades (Catálogo Maestro) ---
+@app.get("/propiedades", response_model=list[InmuebleResponse])
 async def listar_propiedades():
-    propiedades = []
-    cursor = propiedades_collection.find({})
-    async for documento in cursor:
-        propiedades.append(serializar_inmueble(documento))
-    return propiedades
+    items = []
+    async for doc in propiedades_collection.find({}):
+        items.append(serializar_inmueble(doc))
+    return items
 
 
-@app.post("/api/propiedades", response_model=InmuebleResponse, status_code=201)
+@app.post("/propiedades", response_model=InmuebleResponse, status_code=201)
 async def crear_propiedad(inmueble: Inmueble):
-    nuevo_doc = inmueble.model_dump()
-    resultado = await propiedades_collection.insert_one(nuevo_doc)
-    creado = await propiedades_collection.find_one({"_id": resultado.inserted_id})
+    nuevo = inmueble.model_dump()
+    res = await propiedades_collection.insert_one(nuevo)
+    creado = await propiedades_collection.find_one({"_id": res.inserted_id})
     return serializar_inmueble(creado)
 
 
-@app.put("/api/propiedades/{id}", response_model=InmuebleResponse)
+@app.put("/propiedades/{id}", response_model=InmuebleResponse)
 async def actualizar_propiedad(id: str, inmueble: Inmueble):
     if not ObjectId.is_valid(id):
-        raise HTTPException(status_code=400, detail="ID inválido")
-    datos_actualizados = inmueble.model_dump()
-    resultado = await propiedades_collection.update_one(
-        {"_id": ObjectId(id)}, {"$set": datos_actualizados}
+        raise HTTPException(status_code=404, detail="ID de inmueble no válido o no encontrado")
+    res = await propiedades_collection.update_one(
+        {"_id": ObjectId(id)}, {"$set": inmueble.model_dump()}
     )
-    if resultado.matched_count == 0:
+    if res.matched_count == 0:
         raise HTTPException(status_code=404, detail="Inmueble no encontrado")
     actualizado = await propiedades_collection.find_one({"_id": ObjectId(id)})
     return serializar_inmueble(actualizado)
 
 
-@app.patch("/api/propiedades/{id}/estado")
-async def cambiar_estado(id: str, disponible: bool):
-    if not ObjectId.is_valid(id):
-        raise HTTPException(status_code=400, detail="ID inválido")
-    resultado = await propiedades_collection.update_one(
-        {"_id": ObjectId(id)}, {"$set": {"disponible": disponible}}
-    )
-    if resultado.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Inmueble no encontrado")
-    return {"mensaje": "Estado actualizado correctamente"}
-
-
-@app.delete("/api/propiedades/{id}")
+@app.delete("/propiedades/{id}")
 async def eliminar_propiedad(id: str):
     if not ObjectId.is_valid(id):
-        raise HTTPException(status_code=400, detail="ID inválido")
-    resultado = await propiedades_collection.delete_one({"_id": ObjectId(id)})
-    if resultado.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="ID de inmueble no válido o no encontrado")
+    res = await propiedades_collection.delete_one({"_id": ObjectId(id)})
+    if res.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Inmueble no encontrado")
     return {"mensaje": "Inmueble eliminado correctamente"}
+
+
+# --- COLECCIÓN 2: visitas_agendadas (Operaciones / Movimientos) ---
+@app.get("/visitas_agendadas", response_model=list[VisitaResponse])
+async def listar_visitas():
+    visitas = []
+    async for doc in visitas_collection.find({}):
+        titulo = None
+        if ObjectId.is_valid(doc.get("inmueble_id", "")):
+            inm = await propiedades_collection.find_one({"_id": ObjectId(doc["inmueble_id"])})
+            if inm:
+                titulo = inm.get("titulo_anuncio")
+        visitas.append(serializar_visita(doc, titulo))
+    return visitas
+
+
+@app.post("/visitas_agendadas", response_model=VisitaResponse, status_code=201)
+async def crear_visita(visita: VisitaAgendada):
+    if not ObjectId.is_valid(visita.inmueble_id):
+        raise HTTPException(status_code=404, detail="El inmueble vinculado no existe")
+    inmueble_existente = await propiedades_collection.find_one(
+        {"_id": ObjectId(visita.inmueble_id)}
+    )
+    if not inmueble_existente:
+        raise HTTPException(status_code=404, detail="No existe un inmueble con ese ID en propiedades")
+
+    nuevo = visita.model_dump()
+    res = await visitas_collection.insert_one(nuevo)
+    creado = await visitas_collection.find_one({"_id": res.inserted_id})
+    return serializar_visita(creado, inmueble_existente.get("titulo_anuncio"))
+
+
+# --- ANALÍTICA EN TIEMPO REAL ---
+@app.get("/estadisticas", response_model=EstadisticasResponse)
+async def obtener_estadisticas():
+    total_catalogo = await propiedades_collection.count_documents({})
+    activos_disponibles = await propiedades_collection.count_documents({"disponible": True})
+    inactivos_agotados = await propiedades_collection.count_documents({"disponible": False})
+    total_operaciones = await visitas_collection.count_documents({})
+    return {
+        "total_catalogo": total_catalogo,
+        "activos_disponibles": activos_disponibles,
+        "inactivos_agotados": inactivos_agotados,
+        "total_operaciones": total_operaciones,
+    }

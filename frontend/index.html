@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hogar & Llave | Inmobiliaria</title>
+  <title>Hogar & Llave | Plataforma Inmobiliaria</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- NAVBAR CORPORATIVO -->
   <header class="navbar">
     <div class="brand">
       <svg class="logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -19,101 +18,163 @@
       </svg>
       <div class="brand-text">
         <h1>Hogar <span>&</span> Llave</h1>
-        <small>Inmobiliaria Boutique</small>
+        <small>Inmobiliaria • Grupo 7</small>
       </div>
     </div>
 
     <nav class="nav-links" id="nav-links">
-      <button class="nav-btn active" data-filtro="todos" type="button">Portafolio</button>
-      <button class="nav-btn" data-filtro="disponibles" type="button">Disponibles</button>
-      <button class="nav-btn" data-filtro="arrendados" type="button">Arrendados</button>
+      <button class="nav-btn active" data-filtro="todos" type="button">Todos</button>
+      <button class="nav-btn" data-filtro="disponibles" type="button">Activos / Disponibles</button>
+      <button class="nav-btn" data-filtro="arrendados" type="button">Inactivos / Arrendados</button>
       <a href="#seccion-aliados" class="nav-btn">Servicios Aliados</a>
-      <button class="nav-btn btn-cta" id="btn-abrir-formulario" type="button">+ Publicar Inmueble</button>
+      <button class="nav-btn btn-cta" id="btn-toggle-admin" type="button">Modo Gestión / Admin</button>
     </nav>
   </header>
 
   <main class="container">
 
-    <!-- SECCIÓN FORMULARIO (Sirve para Crear y Editar Inmuebles propios) -->
-    <section id="seccion-formulario" class="form-card oculto" aria-hidden="true">
-      <div class="form-header">
-        <h2 id="titulo-formulario">Publicar Nuevo Inmueble</h2>
-        <p id="subtitulo-formulario">Registra una propiedad en el catálogo de Hogar & Llave</p>
+    <!-- PANEL ADMINISTRATIVO (Visible solo al activar Modo Gestión con clave) -->
+    <section id="panel-admin" class="panel-admin oculto" aria-hidden="true">
+      <div class="admin-topbar">
+        <div>
+          <span class="badge-admin">Modo Gestión Activo</span>
+          <h2>Panel Administrativo — Hogar & Llave</h2>
+        </div>
+        <button type="button" id="btn-cerrar-admin" class="btn-secondary">Cerrar Modo Gestión</button>
       </div>
 
-      <form id="form-inmueble">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="titulo_anuncio">Título del Anuncio *</label>
-            <input type="text" id="titulo_anuncio" placeholder="Ej: Apartamento Dúplex con Balcón" required disabled>
+      <!-- DASHBOARD DE INDICADORES (GET /estadisticas) -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total Catálogo</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Activos / Disponibles</span>
+          <strong id="stat-activos" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Inactivos / Arrendados</span>
+          <strong id="stat-inactivos" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Visitas Agendadas</span>
+          <strong id="stat-operaciones" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <div class="admin-forms-grid">
+        <!-- FORMULARIO COLECCIÓN 1: propiedades (Crear / Editar) -->
+        <div class="form-card">
+          <div class="form-header">
+            <h3 id="titulo-formulario">Registrar Nuevo Inmueble</h3>
+            <p id="subtitulo-formulario">Catálogo maestro en MongoDB Atlas (propiedades)</p>
           </div>
 
-          <div class="form-group">
-            <label for="zona_ciudad">Zona / Ciudad *</label>
-            <input type="text" id="zona_ciudad" placeholder="Ej: Mosquera - El Trébol" required disabled>
-          </div>
+          <form id="form-inmueble">
+            <div class="form-group">
+              <label for="titulo_anuncio">Título del Anuncio *</label>
+              <input type="text" id="titulo_anuncio" minlength="2" placeholder="Ej: Apartamento con Balcón" required disabled>
+            </div>
 
-          <div class="form-group">
-            <label for="canon_arriendo">Canon de Arriendo (COP) *</label>
-            <input type="number" id="canon_arriendo" min="1" step="any" placeholder="Ej: 1850000" required disabled>
-          </div>
+            <div class="form-group">
+              <label for="zona_ciudad">Zona / Ciudad *</label>
+              <input type="text" id="zona_ciudad" minlength="2" placeholder="Ej: Mosquera - El Trébol" required disabled>
+            </div>
 
-          <div class="form-group">
-            <label for="disponible">Estado del Inmueble *</label>
-            <select id="disponible" disabled>
-              <option value="true" selected>Disponible para Arriendo</option>
-              <option value="false">Arrendado</option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label for="canon_arriendo">Canon de Arriendo (COP) *</label>
+              <input type="number" id="canon_arriendo" min="1" step="any" placeholder="Ej: 1850000" required disabled>
+            </div>
 
-          <div class="form-group full-width">
-            <label for="imagen-url">URL Pública de la Imagen *</label>
-            <input type="url" id="imagen-url" placeholder="https://images.unsplash.com/..." required disabled>
-          </div>
+            <div class="form-group">
+              <label for="disponible">Estado *</label>
+              <select id="disponible" disabled>
+                <option value="true" selected>Disponible</option>
+                <option value="false">Arrendado</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="imagen-url">URL Pública de Imagen (https://...) *</label>
+              <input type="url" id="imagen-url" placeholder="https://images.unsplash.com/..." required disabled>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-limpiar-form" class="btn-secondary" disabled>Limpiar</button>
+              <button type="submit" id="btn-guardar-inmueble" class="btn-primary" disabled>Guardar Inmueble</button>
+            </div>
+          </form>
         </div>
 
-        <div class="form-actions">
-          <button type="button" id="btn-cancelar" class="btn-secondary" disabled>Cancelar / Volver al Catálogo</button>
-          <button type="submit" id="btn-guardar" class="btn-primary" disabled>Guardar Propiedad</button>
+        <!-- FORMULARIO COLECCIÓN 2: visitas_agendadas -->
+        <div class="form-card">
+          <div class="form-header">
+            <h3>Agendar Visita (Operación)</h3>
+            <p>Vincula un visitante a un inmueble existente (visitas_agendadas)</p>
+          </div>
+
+          <form id="form-visita">
+            <div class="form-group">
+              <label for="visita_inmueble_id">Inmueble *</label>
+              <select id="visita_inmueble_id" required disabled>
+                <option value="">Selecciona un inmueble...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="visita_interesado">Nombre del Interesado *</label>
+              <input type="text" id="visita_interesado" minlength="2" placeholder="Ej: Valentina Ortiz" required disabled>
+            </div>
+
+            <div class="form-group">
+              <label for="visita_fecha">Fecha de Visita *</label>
+              <input type="date" id="visita_fecha" required disabled>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-guardar-visita" class="btn-primary" disabled>Registrar Visita</button>
+            </div>
+          </form>
+
+          <div class="visitas-lista-box">
+            <h4>Visitas Registradas</h4>
+            <ul id="lista-visitas" class="visitas-lista"></ul>
+          </div>
         </div>
-      </form>
+      </div>
     </section>
 
-    <!-- SECCIÓN CATÁLOGO DE TARJETAS PROPIAS (Con Editar, Cambiar Estado y Eliminar) -->
+    <!-- CATÁLOGO PRINCIPAL (COLECCIÓN 1: propiedades) -->
     <section id="seccion-catalogo">
       <div class="catalog-header">
-        <h2 id="titulo-vista">Portafolio Completo</h2>
-        <span id="contador-registros" class="badge-count">0 propiedades</span>
+        <h2 id="titulo-vista">Catálogo de Inmuebles</h2>
+        <span id="contador-registros" class="badge-count">0 inmuebles</span>
       </div>
 
-      <div id="loader" class="loader">Cargando propiedades...</div>
+      <div id="loader" class="loader">Cargando inmuebles...</div>
       <div id="grid-propiedades" class="cards-grid"></div>
     </section>
 
-    <!-- SECCIÓN DE INTEROPERABILIDAD: FERRETERÍA "EL CONSTRUCTOR" (G2 - SOLO LECTURA) -->
+    <!-- SECCIÓN ALIADOS (FERRETERÍA "EL CONSTRUCTOR" - GRUPO 2 - SOLO LECTURA) -->
     <section id="seccion-aliados" class="seccion-externa">
       <div class="encabezado-aliados">
         <div>
-          <span class="badge-externo">API Externa Conectada • Solo Lectura</span>
-          <h2>Servicios Recomendados (Ferretería "El Constructor")</h2>
-          <p>Información sincronizada en tiempo real desde el servidor público de nuestro aliado comercial.</p>
+          <span class="badge-externo">API Externa • Solo Lectura</span>
+          <h2>Servicios Aliados — Ferretería "El Constructor"</h2>
+          <p>Datos en tiempo real desde la API del Grupo 2.</p>
         </div>
-        <button id="btn-recargar-aliados" class="btn-secondary" type="button">
-          Actualizar Aliados
-        </button>
+        <button id="btn-recargar-aliados" class="btn-secondary" type="button">Actualizar Aliados</button>
       </div>
 
-      <div id="estado-aliados" class="mensaje-estado">
-        Conectando con el servidor externo del aliado...
-      </div>
-
+      <div id="estado-aliados" class="mensaje-estado">Conectando con Ferretería El Constructor...</div>
       <div id="contenedor-aliados" class="cards-grid"></div>
     </section>
 
   </main>
 
   <footer class="footer">
-    <p>Inmobiliaria Hogar & Llave © 2026 | Proyecto Nube ADSO Ficha 3409609 — Laura Farfán & Adrián</p>
+    <p>Inmobiliaria Hogar & Llave • Grupo 7 • SENA CBA Mosquera — Ficha 3409609 (Laura Farfán & Adrián)</p>
   </footer>
 
   <script src="app.js"></script>
