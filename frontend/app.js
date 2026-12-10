@@ -303,11 +303,30 @@ async function cargarVisitas() {
     }
     visitas.forEach((v) => {
       const li = document.createElement("li");
-      li.textContent = `${v.interesado} — ${v.titulo_inmueble || v.inmueble_id} (${v.fecha_visita})`;
+      li.innerHTML = `
+        <span>${v.interesado} — ${v.titulo_inmueble || v.inmueble_id} (${v.fecha_visita})</span>
+        <button type="button" class="btn-eliminar-visita">Eliminar</button>
+      `;
+      li.querySelector(".btn-eliminar-visita").addEventListener("click", () => {
+        eliminarVisita(v.id, v.interesado);
+      });
       listaVisitas.appendChild(li);
     });
   } catch (error) {
     console.error(error);
+  }
+}
+
+async function eliminarVisita(id, interesado) {
+  if (!modoAdminActivo) return;
+  if (!confirm(`¿Eliminar la visita de "${interesado}"?`)) return;
+  try {
+    const res = await fetch(`${API_VISITAS_URL}/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    await Promise.all([cargarVisitas(), cargarEstadisticas()]);
+  } catch (error) {
+    console.error(error);
+    alert("No se pudo eliminar la visita.");
   }
 }
 
@@ -390,7 +409,7 @@ async function cargarServiciosAliados() {
     }
 
     estadoAliados.style.display = "none";
-    listaAliados.slice(0, 10000).forEach((item) => {
+    listaAliados.slice(0, 4).forEach((item) => {
       const titulo = item.producto || "Herramienta Aliada";
       const detalle = item.marca || "Disponible en alianza";
       const valorNum = Number(item.precio_unitario);

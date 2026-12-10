@@ -282,6 +282,27 @@ html, body {
   border-radius: 10px;
   padding: 0.55rem 0.75rem;
   font-size: 0.84rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn-eliminar-visita {
+  background-color: var(--rojo-oscuro);
+  color: var(--blanco);
+  border: none;
+  border-radius: 8px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.btn-eliminar-visita:hover {
+  background-color: var(--rojo-principal);
 }
 
 /* CATÁLOGO Y TARJETAS */
@@ -385,6 +406,12 @@ html, body {
   font-size: 1.2rem;
   font-weight: 800;
   color: var(--rojo-principal);
+}
+
+.card-price span {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--texto-gris);
 }
 
 .card-actions {

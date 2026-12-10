@@ -16,7 +16,7 @@ class InmuebleResponse(Inmueble):
 class VisitaAgendada(BaseModel):
     inmueble_id: str = Field(..., min_length=2, example="65f1a2b3c4d5e6f7a8b9c0d1")
     interesado: str = Field(..., min_length=2, example="Camila Rojas")
-    fecha_visita: str = Field(..., min_length=4, example="2026-12-15")
+    fecha_visita: str = Field(..., min_length=4, example="2026-12-18")
 
 
 class VisitaResponse(VisitaAgendada):

@@ -10,7 +10,7 @@ from models import (
     EstadisticasResponse,
 )
 
-app = FastAPI(title="API Inmobiliaria Hogar & Llave - Capstone Grupo 7")
+app = FastAPI(title="API Inmobiliaria Hogar & Llave - Grupo 7")
 
 app.add_middleware(
     CORSMiddleware,
@@ -115,6 +115,16 @@ async def crear_visita(visita: VisitaAgendada):
     res = await visitas_collection.insert_one(nuevo)
     creado = await visitas_collection.find_one({"_id": res.inserted_id})
     return serializar_visita(creado, inmueble_existente.get("titulo_anuncio"))
+
+
+@app.delete("/visitas_agendadas/{id}")
+async def eliminar_visita(id: str):
+    if not ObjectId.is_valid(id):
+        raise HTTPException(status_code=404, detail="ID de visita no válido o no encontrado")
+    res = await visitas_collection.delete_one({"_id": ObjectId(id)})
+    if res.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Visita no encontrada")
+    return {"mensaje": "Visita eliminada correctamente"}
 
 
 # --- ANALÍTICA EN TIEMPO REAL ---
