@@ -48,7 +48,7 @@ async def root():
 
 
 # --- COLECCIÓN 1: propiedades (Catálogo Maestro) ---
-@app.get("/propiedades", response_model=list[InmuebleResponse])
+@app.get("/api/propiedades", response_model=list[InmuebleResponse])
 async def listar_propiedades():
     items = []
     async for doc in propiedades_collection.find({}):
@@ -56,7 +56,7 @@ async def listar_propiedades():
     return items
 
 
-@app.post("/propiedades", response_model=InmuebleResponse, status_code=201)
+@app.post("/api/propiedades", response_model=InmuebleResponse, status_code=201)
 async def crear_propiedad(inmueble: Inmueble):
     nuevo = inmueble.model_dump()
     res = await propiedades_collection.insert_one(nuevo)
@@ -64,7 +64,7 @@ async def crear_propiedad(inmueble: Inmueble):
     return serializar_inmueble(creado)
 
 
-@app.put("/propiedades/{id}", response_model=InmuebleResponse)
+@app.put("/api/propiedades/{id}", response_model=InmuebleResponse)
 async def actualizar_propiedad(id: str, inmueble: Inmueble):
     if not ObjectId.is_valid(id):
         raise HTTPException(status_code=404, detail="ID de inmueble no válido o no encontrado")
@@ -77,7 +77,7 @@ async def actualizar_propiedad(id: str, inmueble: Inmueble):
     return serializar_inmueble(actualizado)
 
 
-@app.delete("/propiedades/{id}")
+@app.delete("/api/propiedades/{id}")
 async def eliminar_propiedad(id: str):
     if not ObjectId.is_valid(id):
         raise HTTPException(status_code=404, detail="ID de inmueble no válido o no encontrado")
