@@ -1,7 +1,7 @@
 // CAMBIA ESTA URL POR LA DE TU BACKEND EN RENDER CUANDO LO DESPLIEGUES
 const API_URL = "https://api-hogar-llave-grupo-7.onrender.com/api/propiedades";
 // URL PUBLICA DEL SERVIDOR BACKEND DEL EQUIPO ALIADO
-const API_ALIADO_URL = "https://proyecto-nube-grupo-2.onrender.com/api/herramientas";
+const API_ALIADO_URL = "https://proyecto-nube-grupo-2.onrender.com/herramientas";
 
 const API_ORIGIN = new URL(API_URL).origin;
 const API_VISITAS_URL = `${API_ORIGIN}/visitas_agendadas`;

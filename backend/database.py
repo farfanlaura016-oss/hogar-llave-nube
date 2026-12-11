@@ -1,5 +1,5 @@
-from motor.motor_asyncio import AsyncIOMotorClient
 from decouple import config
+from motor.motor_asyncio import AsyncIOMotorClient
 
 MONGODB_URL = config("MONGODB_URL")
 DATABASE_NAME = config("DATABASE_NAME", default="inmobiliaria_db")
